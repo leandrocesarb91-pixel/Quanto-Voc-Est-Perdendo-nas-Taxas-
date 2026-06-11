@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Redução de Taxas</title>
+    <style>
+        :root {
+            --primary-color: #00c853;
+            --dark-bg: #121214;
+            --card-bg: #1e1e24;
+            --text-color: #ffffff;
+            --text-muted: #afafb6;
+            --border-color: #323238;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-color);
+            padding: 20px 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            margin: auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 15px;
+            line-height: 1.4;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 30px 20px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        .section-title {
+            font-size: 16px;
+            color: var(--primary-color);
+            margin: 20px 0 10px 0;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .section-title:first-of-type {
+            margin-top: 0;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .tax-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .tax-grid .full-width {
+            grid-column: 1 / -1;
+            margin-top: 5px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: #121214;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary-color);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary-color);
+            border: none;
+            border-radius: 6px;
+            color: #000;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+            margin-top: 15px;
+        }
+
+        button:hover {
+            background: #00e676;
+            transform: translateY(-1px);
+        }
+
+        .result-box {
+            display: none;
+            margin-top: 25px;
+            padding: 22px;
+            background: #23232a;
+            border-left: 4px solid var(--primary-color);
+            border-radius: 6px;
+        }
+
+        .result-text {
+            font-size: 15px;
+            line-height: 1.6;
+            color: #e2e2e9;
+            margin-bottom: 20px;
+        }
+
+        .result-text strong {
+            color: #fff;
+        }
+
+        .cta-whatsapp {
+            background: #25d366;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 16px;
+            transition: background 0.2s;
+            text-align: center;
+        }
+
+        .cta-whatsapp:hover {
+            background: #20ba5a;
+        }
+
+        @media (max-width: 480px) {
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Simulador de Redução de Taxas</h1>
+        <p>Descubra em 2 minutos se você está pagando taxas abusivas na sua maquininha.</p>
+    </div>
+
+    <div class="card">
+        <form id="simuladorForm" onsubmit="processarFormulario(event)">
+            
+            <div class="section-title">Dados da Empresa</div>
+            
+            <div class="form-group">
+                <label for="nomeEmpresa">Nome da Empresa</label>
+                <input type="text" id="nomeEmpresa" required placeholder="Ex: Mercado Central">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="nomeResponsavel">Nome do Responsável</label>
+                    <input type="text" id="nomeResponsavel" required placeholder="Ex: João Silva">
+                </div>
+                <div class="form-group">
+                    <label for="whatsapp">WhatsApp com DDD</label>
+                    <input type="tel" id="whatsapp" required placeholder="Ex: 389911449735">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="email">E-mail</label>
+                    <input type="email" id="email" required placeholder="Ex: joao@empresa.com">
+                </div>
+                <div class="form-group">
+                    <label for="cidade">Cidade</label>
+                    <input type="text" id="cidade" required placeholder="Ex: Montes Claros">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="tipoDocumento">Tipo de Cadastro</label>
+                    <select id="tipoDocumento" onchange="toggleDocumentoField()">
+                        <option value="CPF">Pessoa Física (CPF)</option>
+                        <option value="CNPJ">Pessoa Jurídica (CNPJ)</option>
+                    </select>
+                </div>
+                <div class="form-group hidden" id="cnpjContainer">
+                    <label for="cnpjNumero">Número do CNPJ</label>
+                    <input type="text" id="cnpjNumero" placeholder="00.000.000/0001-00">
+                </div>
+            </div>
+
+            <div class="section-title">Perfil de Operação</div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="maquininha">Qual maquininha utiliza atualmente?</label>
+                    <select id="maquininha" required>
+                        <option value="">Selecione...</option>
+                        <option value="Cielo">Cielo</option>
+                        <option value="Rede">Rede</option>
+                        <option value="Getnet">Getnet</option>
+                        <option value="Stone">Stone</option>
+                        <option value="PagSeguro">PagSeguro</option>
+                        <option value="SumUp">SumUp</option>
+                        <option value="Outra">Outra / Não sei</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="recebimento">Recebe em quanto tempo?</label>
+                    <select id="recebimento" required>
+                        <option value="D+0">D+0 (No mesmo dia)</option>
+                        <option value="D+1">D+1 (Próximo dia útil)</option>
+                        <option value="D+14">D+14 dias</option>
+                        <option value="D+30">D+30 dias</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="faturamento">Faturamento mensal em cartão</label>
+                <select id="faturamento" required>
+                    <option value="5000">Até R$ 10 mil</option>
+                    <option value="20000">R$ 10 mil a R$ 30 mil</option>
+                    <option value="40000">R$ 30 mil a R$ 50 mil</option>
+                    <option value="75000">R$ 50 mil a R$ 100 mil</option>
+                    <option value="120000">Acima de R$ 100 mil</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="bandeiras">Bandeiras aceitas na máquina</label>
+                <input type="text" id="bandeiras" placeholder="Ex: Visa, Master, Elo, Hipercard">
+            </div>
+
+            <div class="section-title">Taxas Atuais (%)</div>
+            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">Insira as taxas cobradas pela sua credenciadora atual:</p>
+            
+            <div class="tax-grid">
+                <div class="form-group"><label>Débito</label><input type="number" step="0.01" id="taxa_debito" required placeholder="0.00"></div>
+                <div class="form-group"><label>Crédito à vista</label><input type="number" step="0.01" id="taxa_vista" required placeholder="0.00"></div>
+                <div class="form-group"><label>2x</label><input type="number" step="0.01" id="taxa_2x" required placeholder="0.00"></div>
+                <div class="form-group"><label>3x</label><input type="number" step="0.01" id="taxa_3x" required placeholder="0.00"></div>
+                <div class="form-group"><label>4x</label><input type="number" step="0.01" id="taxa_4x" required placeholder="0.00"></div>
+                <div class="form-group"><label>5x</label><input type="number" step="0.01" id="taxa_5x" required placeholder="0.00"></div>
+                <div class="form-group"><label>6x</label><input type="number" step="0.01" id="taxa_6x" required placeholder="0.00"></div>
+                <div class="form-group"><label>7x</label><input type="number" step="0.01" id="taxa_7x" required placeholder="0.00"></div>
+                <div class="form-group"><label>8x</label><input type="number" step="0.01" id="taxa_8x" required placeholder="0.00"></div>
+                <div class="form-group"><label>9x</label><input type="number" step="0.01" id="taxa_9x" required placeholder="0.00"></div>
+                <div class="form-group"><label>10x</label><input type="number" step="0.01" id="taxa_10x" required placeholder="0.00"></div>
+                <div class="form-group"><label>11x</label><input type="number" step="0.01" id="taxa_11x" required placeholder="0.00"></div>
+                <div class="form-group"><label>12x</label><input type="number" step="0.01" id="taxa_12x" required placeholder="0.00"></div>
+                
+                <div class="form-group full-width">
+                    <label for="taxa_antecipacao">Taxa de Antecipação (Mês/Período %)</label>
+                    <input type="number" step="0.01" id="taxa_antecipacao" placeholder="Ex: 1.99 (Se houver ou souber)">
+                </div>
+            </div>
+
+            <button type="submit">Analisar Minhas Taxas</button>
+        </form>
+
+        <div id="resultBox" class="result-box">
+            <div class="result-text" id="textoResultado"></div>
+            
+            <a id="btnWhats" href="#" target="_blank" class="cta-whatsapp">
+                Falar com Gerente de Contas pelo WhatsApp
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const CONFIG_SEU_WHATSAPP = "55389911449735"; 
+
+    const TAXAS_REFERENCIA = {
+        debito: 0.99,
+        vista: 3.99,
+        p2x: 5.10,
+        p3x: 5.85,
+        p4x: 6.60,
+        p5x: 7.35,
+        p6x: 8.10,
+        p7x: 8.85,
+        p8x: 9.60,
+        p9x: 10.35,
+        p10x: 11.10,
+        p11x: 11.85,
+        p12x: 12.60
+    };
+
+    function toggleDocumentoField() {
+        const tipo = document.getElementById('tipoDocumento').value;
+        const container = document.getElementById('cnpjContainer');
+        const input = document.getElementById('cnpjNumero');
+        
+        if (tipo === 'CNPJ') {
+            container.classList.remove('hidden');
+            input.setAttribute('required', 'required');
+        } else {
+            container.classList.add('hidden');
+            input.removeAttribute('required');
+            input.value = '';
+        }
+    }
+
+    function processarFormulario(event) {
+        event.preventDefault();
+
+        const nomeEmpresa = document.getElementById('nomeEmpresa').value;
+        const nomeResponsavel = document.getElementById('nomeResponsavel').value;
+        const whatsapp = document.getElementById('whatsapp').value;
+        const email = document.getElementById('email').value;
+        const cidade = document.getElementById('cidade').value;
+        const tipoDoc = document.getElementById('tipoDocumento').value;
+        const documento = tipoDoc === 'CNPJ' ? document.getElementById('cnpjNumero').value : 'CPF';
+        
+        const maquininha = document.getElementById('maquininha').value;
+        const recebimento = document.getElementById('recebimento').value;
+        const bandeiras = document.getElementById('bandeiras').value || "Não informado";
+        const taxaAntecipacao = document.getElementById('taxa_antecipacao').value || "Não informada";
+        
+        const faturamentoSelect = document.getElementById('faturamento');
+        const faturamentoTexto = faturamentoSelect.options[faturamentoSelect.selectedIndex].text;
+        const faturamentoValorBase = parseFloat(faturamentoSelect.value);
+
+        const tUsuario = {
+            debito: parseFloat(document.getElementById('taxa_debito').value) || 0,
+            vista: parseFloat(document.getElementById('taxa_vista').value) || 0,
+            p2x: parseFloat(document.getElementById('taxa_2x').value) || 0,
+            p3x: parseFloat(document.getElementById('taxa_3x').value) || 0,
+            p4x: parseFloat(document.getElementById('taxa_4x').value) || 0,
+            p5x: parseFloat(document.getElementById('taxa_5x').value) || 0,
+            p6x: parseFloat(document.getElementById('taxa_6x').value) || 0,
+            p7x: parseFloat(document.getElementById('taxa_7x').value) || 0,
+            p8x: parseFloat(document.getElementById('taxa_8x').value) || 0,
+            p9x: parseFloat(document.getElementById('taxa_9x').value) || 0,
+            p10x: parseFloat(document.getElementById('taxa_10x').value) || 0,
+            p11x: parseFloat(document.getElementById('taxa_11x').value) || 0,
+            p12x: parseFloat(document.getElementById('taxa_12x').value) || 0
+        };
+
+        let somaDiferencas = 0;
+        let camposAvaliados = 0;
+
+        for (let chave in TAXAS_REFERENCIA) {
+            if (tUsuario[chave] > 0) {
+                const dif = Math.max(0, tUsuario[chave] - TAXAS_REFERENCIA[chave]);
+                somaDiferencas += dif;
+                camposAvaliados++;
+            }
+        }
+
+        const diferencaMediaPercentual = camposAvaliados > 0 ? (somaDiferencas / camposAvaliados) : 0;
+        
+        let somaTaxasUsuario = 0;
+        for (let chave in tUsuario) { somaTaxasUsuario += tUsuario[chave]; }
+        const mediaTaxaUsuario = somaTaxasUsuario / 13;
+        
+        const custoAtualMensal = faturamentoValorBase * (mediaTaxaUsuario / 100);
+        let economiaMensal = faturamentoValorBase * (diferencaMediaPercentual / 100);
+        
+        if (economiaMensal <= 0) {
+            economiaMensal = custoAtualMensal * 0.12; 
+        }
+
+        // ==========================================
+        // CÁLCULO DA ECONOMIA ANUAL (12 MESES)
+        // ==========================================
+        const economiaAnualMinima = Math.max(600, (economiaMensal * 0.8) * 12);
+        const economiaAnualMaxima = (economiaMensal * 1.2) * 12;
+
+        const textoHtml = `Analisando os dados informados, sua empresa processa aproximadamente <strong>${faturamentoTexto}</strong> em cartões.<br><br>` +
+                          `Com as taxas atuais você está pagando cerca de <strong>R$ ${custoAtualMensal.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong> por mês em custos de adquirência.<br><br>` +
+                          `Dependendo do perfil da operação, é possível economizar entre <strong>R$ ${economiaAnualMinima.toLocaleString('pt-BR', {maximumFractionDigits: 0})}</strong> e <strong>R$ ${economiaAnualMaxima.toLocaleString('pt-BR', {maximumFractionDigits: 0})} por ano</strong> (acumulado em 12 meses).`;
+        
+        document.getElementById('textoResultado').innerHTML = textoHtml;
+        document.getElementById('resultBox').style.display = 'block';
+
+        const mensagemWhats = `*NOVO LEAD - SIMULADOR DE TAXAS*\n\n` +
+                              `*Empresa:* ${nomeEmpresa}\n` +
+                              `*Contato:* ${nomeResponsavel} (${whatsapp})\n` +
+                              `*Cidade:* ${cidade} | *E-mail:* ${email}\n` +
+                              `*Doc:* ${tipoDoc} - ${documento}\n\n` +
+                              `*Equipamento:* ${maquininha} | *Recebe em:* ${recebimento}\n` +
+                              `*Volume:* ${faturamentoTexto}\n` +
+                              `*Bandeiras:* ${bandeiras}\n` +
+                              `*Taxa de Antecipação:* ${taxaAntecipacao}%\n\n` +
+                              `*TAXAS DIGITADAS PELO CLIENTE:*\n` +
+                              `• Débito: ${tUsuario.debito}% (Ref: ${TAXAS_REFERENCIA.debito}%)\n` +
+                              `• À Vista: ${tUsuario.vista}% (Ref: ${TAXAS_REFERENCIA.vista}%)\n` +
+                              `• 2x: ${tUsuario.p2x}% | 3x: ${tUsuario.p3x}%\n` +
+                              `• 4x: ${tUsuario.p4x}% | 5x: ${tUsuario.p5x}%\n` +
+                              `• 6x: ${tUsuario.p6x}% | 7x: ${tUsuario.p7x}%\n` +
+                              `• 8x: ${tUsuario.p8x}% | 9x: ${tUsuario.p9x}%\n` +
+                              `• 10x: ${tUsuario.p10x}% | 11x: ${tUsuario.p11x}%\n` +
+                              `• 12x: ${tUsuario.p12x}%\n\n` +
+                              `*Custo Atual Est.:* R$ ${custoAtualMensal.toFixed(2)}/mês\n` +
+                              `*Economia Est. Anual:* R$ ${economiaAnualMinima.toFixed(0)} a R$ ${economiaAnualMaxima.toFixed(0)}/ano`;
+
+        const urlFinal = `https://api.whatsapp.com/send?phone=${CONFIG_SEU_WHATSAPP}&text=${encodeURIComponent(mensagemWhats)}`;
+        document.getElementById('btnWhats').href = urlFinal;
+
+        document.getElementById('resultBox').scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
